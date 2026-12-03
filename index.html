@@ -676,7 +676,7 @@
       const labels = ["DAY 1", "3일차", "1주차", "10일차", "2주차"];
       let cur = -1;
       v.playbackRate = 0.8; // 슬로우 모션
-      const cuts = [2.0, 5.1, 8.2, 11.3]; // 영상 전환 시점(초)
+      const cuts = [2.5, 5.0, 7.5, 10.0]; // 영상 전환 시점(초)
       const stepAt = (t) => cuts.filter((c) => t >= c).length;
       v.addEventListener("timeupdate", () => {
         const s = stepAt(v.currentTime);
