@@ -272,6 +272,33 @@
     .done-close { margin: 6px auto 0; padding: 11px 22px; border: 1px solid rgba(250, 250, 252, .4); border-radius: 99px; background: transparent; color: var(--paper); font: 700 11px var(--sans); cursor: pointer; }
     .done-close:hover { background: var(--paper); color: var(--ink); }
     @media (prefers-reduced-motion: reduce) { .done-card { transition: none; } }
+    /* 2주 변화 섹션 */
+    .change { padding: 110px 0; background: var(--ink); color: var(--paper); overflow: hidden; }
+    .change-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+    .change .eyebrow { color: var(--lime); }
+    .change h2 { margin: 14px 0 18px; font-family: var(--serif); font-size: clamp(40px, 5.4vw, 72px); font-weight: 500; line-height: 1.05; letter-spacing: -.07em; }
+    .change h2 em { font-style: normal; color: var(--lime); }
+    .change-lead { max-width: 380px; margin: 0 0 34px; color: rgba(250,250,252,.68); font-size: 13px; line-height: 1.9; word-break: keep-all; }
+    .change-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 400px; }
+    .change-steps li { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border: 1px solid rgba(250,250,252,.14); border-radius: 16px; color: rgba(250,250,252,.45); transition: all .5s ease; }
+    .change-steps li b { min-width: 58px; font-size: 11px; letter-spacing: .12em; }
+    .change-steps li span { font-size: 12px; }
+    .change-steps li.on { border-color: var(--lime); background: rgba(200,237,121,.08); color: var(--paper); transform: translateX(6px); }
+    .change-steps li.on b { color: var(--lime); }
+    .change-media { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 1; background: #111; box-shadow: 0 40px 90px rgba(0,0,0,.45); }
+    .change-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .change-badge { position: absolute; left: 20px; top: 20px; padding: 10px 16px; border-radius: 99px; background: rgba(36,38,51,.75); backdrop-filter: blur(8px); color: var(--paper); font-size: 13px; font-weight: 800; letter-spacing: .04em; transition: background .4s; }
+    .change-badge.final { background: var(--lime); color: var(--ink); }
+    .change-big { position: absolute; right: 20px; bottom: 44px; font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.55); opacity: 0; transform: translateY(16px); transition: all .7s ease; letter-spacing: -.05em; }
+    .change-big.show { opacity: 1; transform: none; }
+    .change-bar { position: absolute; left: 20px; right: 20px; bottom: 20px; height: 4px; border-radius: 9px; background: rgba(255,255,255,.25); overflow: hidden; }
+    .change-bar i { display: block; height: 100%; width: 0; background: var(--lime); }
+    .change-note { margin: 14px 0 0; color: rgba(250,250,252,.4); font-size: 10px; }
+    @media (max-width: 760px) {
+      .change { padding: 75px 0; }
+      .change-inner { grid-template-columns: 1fr; gap: 36px; }
+      .change-media { order: -1; }
+    }
   </style>
 </head>
 <body>
@@ -396,6 +423,30 @@
       </div>
     </section>
 
+    <section class="change" id="change" aria-labelledby="change-title">
+      <div class="wrap change-inner">
+        <div>
+          <p class="eyebrow">2 weeks of care · Before → After</p>
+          <h2 id="change-title">단 <em>2주</em>,<br>달라진 정수리</h2>
+          <p class="change-lead">두피 상태에 맞춘 관리를 꾸준히 이어가면 정수리가 이렇게 달라집니다. 천천히 채워지는 변화를 직접 확인해 보세요.</p>
+          <ol class="change-steps" id="change-steps">
+            <li data-step="0"><b>DAY 1</b><span>첫 방문 · 두피 진단</span></li>
+            <li data-step="1"><b>1주차</b><span>밀도가 채워지기 시작</span></li>
+            <li data-step="2"><b>2주차</b><span>눈에 띄게 풍성해진 정수리</span></li>
+          </ol>
+        </div>
+        <div>
+          <div class="change-media">
+            <video id="change-video" src="images/hair-2weeks.mp4" poster="images/hair-poster.jpg" muted playsinline loop preload="auto" aria-label="2주간 정수리 숱이 점점 많아지는 슬로우 모션 영상"></video>
+            <span class="change-badge" id="change-badge">DAY 1</span>
+            <span class="change-big" id="change-big">2주 후 ✨</span>
+            <div class="change-bar" aria-hidden="true"><i id="change-bar"></i></div>
+          </div>
+          <p class="change-note">※ 테스트용 연출 이미지입니다. 실제 결과는 개인에 따라 다를 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section device-section">
       <div class="wrap device-grid">
         <div class="device-copy">
@@ -511,6 +562,32 @@
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
     }
+    // 2주 변화 영상: 화면에 보이면 재생, 시간에 맞춰 단계/배지 표시
+    (() => {
+      const v = document.querySelector("#change-video");
+      const steps = [...document.querySelectorAll("#change-steps li")];
+      const badge = document.querySelector("#change-badge");
+      const big = document.querySelector("#change-big");
+      const bar = document.querySelector("#change-bar");
+      const labels = ["DAY 1", "1주차", "2주차"];
+      let cur = -1;
+      v.playbackRate = 0.8; // 슬로우 모션
+      const stepAt = (t) => (t < 3 ? 0 : t < 7 ? 1 : 2);
+      v.addEventListener("timeupdate", () => {
+        const s = stepAt(v.currentTime);
+        bar.style.width = (v.currentTime / v.duration * 100) + "%";
+        if (s !== cur) {
+          cur = s;
+          steps.forEach((li, i) => li.classList.toggle("on", i === s));
+          badge.textContent = labels[s];
+          badge.classList.toggle("final", s === 2);
+          big.classList.toggle("show", s === 2);
+        }
+      });
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { v.playbackRate = 0.8; v.play().catch(() => {}); } else v.pause();
+      }), { threshold: 0.35 }).observe(v);
+    })();
     // 모바일(호버 없음): 버튼 탭으로 패널 열기, 바깥 탭/ESC로 닫기
     const contactPanel = document.querySelector("#contact");
     const contactToggle = document.querySelector("#contact-toggle");
