@@ -405,8 +405,10 @@
           <p class="change-lead">두피 상태에 맞춘 관리를 꾸준히 이어가면 정수리가 이렇게 달라집니다. 천천히 채워지는 변화를 직접 확인해 보세요.</p>
           <ol class="change-steps" id="change-steps">
             <li data-step="0"><b>DAY 1</b><span>첫 방문 · 두피 진단</span></li>
-            <li data-step="1"><b>1주차</b><span>밀도가 채워지기 시작</span></li>
-            <li data-step="2"><b>2주차</b><span>눈에 띄게 풍성해진 정수리</span></li>
+            <li data-step="1"><b>3일차</b><span>잔머리가 올라오기 시작</span></li>
+            <li data-step="2"><b>1주차</b><span>밀도 UP · 깔끔한 크롭컷</span></li>
+            <li data-step="3"><b>10일차</b><span>빈틈없이 채워진 옆 가르마</span></li>
+            <li data-step="4"><b>2주차</b><span>볼륨 가득 투블럭 스타일</span></li>
           </ol>
         </div>
         <div>
@@ -671,10 +673,11 @@
       const badge = document.querySelector("#change-badge");
       const big = document.querySelector("#change-big");
       const bar = document.querySelector("#change-bar");
-      const labels = ["DAY 1", "1주차", "2주차"];
+      const labels = ["DAY 1", "3일차", "1주차", "10일차", "2주차"];
       let cur = -1;
       v.playbackRate = 0.8; // 슬로우 모션
-      const stepAt = (t) => (t < 3 ? 0 : t < 7 ? 1 : 2);
+      const cuts = [2.0, 5.1, 8.2, 11.3]; // 영상 전환 시점(초)
+      const stepAt = (t) => cuts.filter((c) => t >= c).length;
       v.addEventListener("timeupdate", () => {
         const s = stepAt(v.currentTime);
         bar.style.width = (v.currentTime / v.duration * 100) + "%";
@@ -682,8 +685,8 @@
           cur = s;
           steps.forEach((li, i) => li.classList.toggle("on", i === s));
           badge.textContent = labels[s];
-          badge.classList.toggle("final", s === 2);
-          big.classList.toggle("show", s === 2);
+          badge.classList.toggle("final", s === 4);
+          big.classList.toggle("show", s === 4);
         }
       });
       new IntersectionObserver((es) => es.forEach((e) => {
