@@ -221,6 +221,15 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    .inquiry { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(460px, 100%); flex-shrink: 0; }
+    .inquiry input, .inquiry textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.75); color: var(--ink); font: 12px/1.5 var(--sans); }
+    .inquiry input:focus, .inquiry textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .inquiry textarea { grid-column: 1 / -1; min-height: 92px; resize: vertical; }
+    .inquiry .full { grid-column: 1 / -1; }
+    .inquiry button { grid-column: 1 / -1; cursor: pointer; border: 0; }
+    .inquiry button[disabled] { opacity: .5; cursor: wait; }
+    .inquiry label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 760px) { .inquiry { width: 100%; grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -416,8 +425,14 @@
 
     <section class="contact" id="contact">
       <div class="wrap contact-inner">
-        <div><p class="eyebrow">Your next little pause</p><h2>나를 위한 시간을<br>만나볼까요?</h2><p>문의 채널과 예약 링크는 매장의 실제 운영 정보로 연결해 주세요.</p></div>
-        <a class="pill-link" href="#footer-info" id="contact-link">방문 정보 확인하기 <span aria-hidden="true">↗</span></a>
+        <div><p class="eyebrow">Your next little pause</p><h2>나를 위한 시간을<br>만나볼까요?</h2><p>이름과 연락처를 남겨주시면 확인 후 연락드릴게요.</p></div>
+        <form class="inquiry" id="inquiry-form" novalidate>
+          <label for="iq-name">이름</label><input id="iq-name" name="name" placeholder="이름" required autocomplete="name">
+          <label for="iq-phone">연락처</label><input id="iq-phone" name="phone" placeholder="연락처" required inputmode="tel" autocomplete="tel">
+          <label for="iq-date">희망일</label><input id="iq-date" name="date" type="date" class="full" aria-label="희망 방문일">
+          <label for="iq-msg">문의 내용</label><textarea id="iq-msg" name="message" placeholder="원하시는 관리나 궁금한 점을 적어주세요"></textarea>
+          <button class="pill-link primary" type="submit" id="inquiry-submit">문의 보내기 <span aria-hidden="true">↗</span></button>
+        </form>
       </div>
     </section>
   </main>
@@ -432,14 +447,34 @@
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite">이 영역에 실제 매장 예약 링크를 연결해 주세요.</div>
   <script>
-    const contactLink = document.querySelector("#contact-link");
+    // 문의 폼 → n8n Webhook (워크플로: "bb 헤어샵 문의 접수")
+    const INQUIRY_URL = "http://localhost:5678/webhook/bb-inquiry";
     const toast = document.querySelector("#toast");
     let toastTimer;
-    contactLink.addEventListener("click", (event) => {
-      event.preventDefault();
+    function showToast(msg) {
+      toast.textContent = msg;
       toast.classList.add("show");
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+    const form = document.querySelector("#inquiry-form");
+    const submitBtn = document.querySelector("#inquiry-submit");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      if (!data.name.trim() || !data.phone.trim()) { showToast("이름과 연락처를 입력해 주세요."); return; }
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(INQUIRY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(res.status);
+        const out = await res.json();
+        showToast(out.message || "문의가 접수되었습니다.");
+        form.reset();
+      } catch (e) {
+        showToast("전송에 실패했어요. 잠시 후 다시 시도해 주세요.");
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   </script>
 </body>
