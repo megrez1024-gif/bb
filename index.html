@@ -230,6 +230,30 @@
     .inquiry button[disabled] { opacity: .5; cursor: wait; }
     .inquiry label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 760px) { .inquiry { width: 100%; grid-template-columns: 1fr; } }
+    /* 플로팅 문의 패널: 화면 아래에 계속 따라오고, 호버/포커스/탭하면 폼이 펼쳐짐 */
+    body { padding-bottom: 110px; }
+    .contact { position: fixed; z-index: 25; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(100% - 24px, 1100px); padding: 14px 22px; border: 1px solid var(--line); border-radius: 22px; background: rgba(232, 234, 255, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(36, 38, 51, .18); transition: padding .3s ease, box-shadow .3s ease; }
+    .contact .wrap { width: 100%; }
+    .contact-inner { align-items: center; }
+    .contact h2 { margin: 4px 0 0; font-size: clamp(20px, 2.4vw, 26px); transition: font-size .3s ease; }
+    .contact h2 br { display: none; }
+    .contact-inner > div > p:not(.eyebrow) { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .3s ease, margin .3s ease; }
+    .contact .inquiry { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .4s ease, opacity .3s ease; }
+    .contact-toggle { flex-shrink: 0; cursor: pointer; border: 0; background: var(--ink); color: var(--paper); }
+    .contact:hover, .contact:focus-within, .contact.open { padding: 26px 28px; box-shadow: 0 24px 70px rgba(36, 38, 51, .26); }
+    .contact:hover h2, .contact:focus-within h2, .contact.open h2 { font-size: clamp(26px, 3vw, 38px); }
+    .contact:hover .contact-inner > div > p:not(.eyebrow), .contact:focus-within .contact-inner > div > p:not(.eyebrow), .contact.open .contact-inner > div > p:not(.eyebrow) { max-height: 60px; opacity: 1; margin-top: 8px; }
+    .contact:hover .inquiry, .contact:focus-within .inquiry, .contact.open .inquiry { max-height: 420px; opacity: 1; overflow: visible; }
+    .contact:hover .contact-toggle, .contact:focus-within .contact-toggle, .contact.open .contact-toggle { display: none; }
+    .toast { bottom: 120px; }
+    @media (max-width: 760px) {
+      .contact { padding: 12px 16px; bottom: 10px; }
+      .contact-inner { flex-direction: row; align-items: center; }
+      .contact .eyebrow { display: none; }
+      .contact:hover, .contact:focus-within, .contact.open { padding: 18px; max-height: calc(100vh - 20px); overflow-y: auto; }
+      .contact:hover .contact-inner, .contact:focus-within .contact-inner, .contact.open .contact-inner { flex-direction: column; align-items: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) { .contact, .contact * { transition: none !important; } }
   </style>
 </head>
 <body>
@@ -425,7 +449,8 @@
 
     <section class="contact" id="contact">
       <div class="wrap contact-inner">
-        <div><p class="eyebrow">Your next little pause</p><h2>나를 위한 시간을<br>만나볼까요?</h2><p>이름과 연락처를 남겨주시면 확인 후 연락드릴게요.</p></div>
+        <div><p class="eyebrow">Your next little pause</p><h2>나를 위한 시간을 <br>만나볼까요?</h2><p>이름과 연락처를 남겨주시면 확인 후 연락드릴게요.</p></div>
+        <button class="pill-link contact-toggle" type="button" id="contact-toggle" aria-expanded="false" aria-controls="inquiry-form">문의하기 <span aria-hidden="true">↑</span></button>
         <form class="inquiry" id="inquiry-form" novalidate>
           <label for="iq-name">이름</label><input id="iq-name" name="name" placeholder="이름" required autocomplete="name">
           <label for="iq-phone">연락처</label><input id="iq-phone" name="phone" placeholder="연락처" required inputmode="tel" autocomplete="tel">
@@ -457,6 +482,21 @@
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
     }
+    // 모바일(호버 없음): 버튼 탭으로 패널 열기, 바깥 탭/ESC로 닫기
+    const contactPanel = document.querySelector("#contact");
+    const contactToggle = document.querySelector("#contact-toggle");
+    contactToggle.addEventListener("click", () => {
+      contactPanel.classList.add("open");
+      contactToggle.setAttribute("aria-expanded", "true");
+      document.querySelector("#iq-name").focus();
+    });
+    document.querySelectorAll('a[href="#contact"]').forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      contactPanel.classList.add("open");
+      document.querySelector("#iq-name").focus({ preventScroll: true });
+    }));
+    document.addEventListener("click", (e) => { if (!contactPanel.contains(e.target)) { contactPanel.classList.remove("open"); contactToggle.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { contactPanel.classList.remove("open"); document.activeElement?.blur(); } });
     const form = document.querySelector("#inquiry-form");
     const submitBtn = document.querySelector("#inquiry-submit");
     form.addEventListener("submit", async (event) => {
