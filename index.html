@@ -230,33 +230,37 @@
     .inquiry button[disabled] { opacity: .5; cursor: wait; }
     .inquiry label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 760px) { .inquiry { width: 100%; grid-template-columns: 1fr; } }
-    /* 플로팅 문의 패널: 화면 아래에 항상 펼쳐진 상태로 따라옴 */
-    body { padding-bottom: 190px; }
-    .contact { position: fixed; z-index: 25; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(100% - 24px, 1180px); padding: 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: rgba(232, 234, 255, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(36, 38, 51, .2); }
+    /* 플로팅 문의 패널: 평소엔 작은 바, "문의하기"를 누르면 탭이 위로 올라오며 폼 표시 */
+    body { padding-bottom: 100px; }
+    .contact { position: fixed; z-index: 25; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(100% - 24px, 980px); padding: 12px 14px 12px 24px; border: 1px solid var(--line); border-radius: 22px; background: rgba(232, 234, 255, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(36, 38, 51, .2); transition: box-shadow .3s ease; }
     .contact .wrap { width: 100%; }
-    .contact-inner { display: flex; flex-direction: row; align-items: center; gap: 24px; }
-    .contact-inner > div { flex: 0 0 auto; max-width: 230px; }
-    .contact h2 { margin: 4px 0 4px; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
-    .contact-inner > div > p:not(.eyebrow) { font-size: 10px; line-height: 1.6; }
-    .contact-toggle { display: none !important; }
-    .contact .inquiry { flex: 1; width: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto; gap: 8px; }
+    .contact-inner { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .contact-inner > div { flex: 1 1 auto; min-width: 0; }
+    .contact h2 { margin: 2px 0 0; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.25; }
+    .contact h2 br { display: none; }
+    .contact-inner > div > p:not(.eyebrow) { display: none; }
+    .contact .eyebrow { font-size: 9px; }
+    .contact-toggle { display: inline-flex !important; flex-shrink: 0; cursor: pointer; border: 0; background: var(--ink); color: var(--paper); }
+    .contact .inquiry { flex: 1 0 100%; width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(16px); transition: max-height .45s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
     .contact .inquiry textarea { grid-column: 1 / 3; min-height: 44px; height: 44px; }
     .contact .inquiry button { grid-column: 3; }
     .contact .inquiry .full { grid-column: auto; }
-    .toast { bottom: 200px; }
+    .contact-close { display: none; flex-shrink: 0; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.7); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; }
+    .contact.open { padding: 22px 24px; box-shadow: 0 26px 70px rgba(36, 38, 51, .3); }
+    .contact.open .contact-toggle { display: none !important; }
+    .contact.open .contact-close { display: inline-grid; place-items: center; }
+    .contact.open .contact-inner > div > p:not(.eyebrow) { display: block; margin-top: 6px; }
+    .contact.open .inquiry { max-height: 260px; opacity: 1; transform: none; overflow: visible; }
+    .toast { bottom: 110px; }
     @media (max-width: 760px) {
-      body { padding-bottom: 330px; }
-      .contact { padding: 14px; bottom: 8px; border-radius: 18px; }
-      .contact-inner { flex-direction: column; align-items: stretch; gap: 10px; }
-      .contact-inner > div { max-width: none; }
-      .contact .eyebrow, .contact-inner > div > p:not(.eyebrow) { display: none; }
-      .contact h2 { font-size: 18px; margin: 0; }
-      .contact h2 br { display: none; }
+      body { padding-bottom: 90px; }
+      .contact { padding: 10px 10px 10px 16px; bottom: 8px; border-radius: 18px; }
+      .contact .eyebrow { display: none; }
+      .contact h2 { font-size: 16px; }
       .contact .inquiry { grid-template-columns: 1fr 1fr; }
-      .contact .inquiry textarea { grid-column: 1 / -1; }
-      .contact .inquiry .full { grid-column: 1 / -1; }
-      .contact .inquiry button { grid-column: 1 / -1; }
-      .toast { bottom: 340px; }
+      .contact .inquiry textarea, .contact .inquiry .full, .contact .inquiry button { grid-column: 1 / -1; }
+      .contact.open { padding: 16px; max-height: calc(100vh - 16px); overflow-y: auto; }
+      .contact.open .inquiry { max-height: 420px; }
     }
     /* 접수 완료 플립 모달 */
     .done-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(36, 38, 51, .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; perspective: 1200px; }
@@ -617,6 +621,7 @@
       <div class="wrap contact-inner">
         <div><p class="eyebrow">Your next little pause</p><h2>나를 위한 시간을 <br>만나볼까요?</h2><p>이름과 연락처를 남겨주시면 확인 후 연락드릴게요.</p></div>
         <button class="pill-link contact-toggle" type="button" id="contact-toggle" aria-expanded="false" aria-controls="inquiry-form">문의하기 <span aria-hidden="true">↑</span></button>
+        <button class="contact-close" type="button" id="contact-close" aria-label="문의 창 닫기">✕</button>
         <form class="inquiry" id="inquiry-form" novalidate>
           <label for="iq-name">이름</label><input id="iq-name" name="name" placeholder="이름" required autocomplete="name">
           <label for="iq-phone">연락처</label><input id="iq-phone" name="phone" placeholder="연락처" required inputmode="tel" autocomplete="tel">
@@ -737,6 +742,7 @@
       contactToggle.setAttribute("aria-expanded", "true");
       document.querySelector("#iq-name").focus();
     });
+    document.querySelector("#contact-close").addEventListener("click", (e) => { e.stopPropagation(); contactPanel.classList.remove("open"); contactToggle.setAttribute("aria-expanded", "false"); contactToggle.focus({ preventScroll: true }); });
     document.querySelectorAll('a[href="#contact"]').forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
       contactPanel.classList.add("open");
@@ -778,6 +784,7 @@
         if (!res.ok) throw new Error(res.status);
         const out = await res.json();
         openDone(data.name);
+        contactPanel.classList.remove("open");
         form.reset();
       } catch (e) {
         showToast("전송에 실패했어요. 잠시 후 다시 시도해 주세요.");
